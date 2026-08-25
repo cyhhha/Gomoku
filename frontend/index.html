@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="一个用于体验五子棋规则引擎的本地双人棋盘。"
+    />
+    <title>Gomoku · 五子棋</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">GOMOKU</p>
+          <h1>五子棋</h1>
+        </div>
+        <div class="actions">
+          <label class="mode-control">
+            <span>模式</span>
+            <select id="game-mode">
+              <option value="manual">双人对弈</option>
+              <option value="human-black">人执黑</option>
+              <option value="human-white">人执白</option>
+            </select>
+          </label>
+          <button id="ai-button" class="action-button" type="button">
+            AI 代下
+          </button>
+          <button id="reset-button" class="action-button" type="button">
+            重新开始
+          </button>
+        </div>
+      </header>
+
+      <section class="game-panel" aria-labelledby="game-status">
+        <div class="status-row">
+          <div id="turn-stone" class="turn-stone black" aria-hidden="true"></div>
+          <p id="game-status" class="game-status" aria-live="polite">
+            正在读取棋局…
+          </p>
+        </div>
+
+        <div class="board-frame">
+          <canvas
+            id="board"
+            class="board"
+            role="img"
+            aria-label="十五乘十五五子棋棋盘"
+          ></canvas>
+        </div>
+
+        <p id="message" class="message" aria-live="polite">
+          点击交叉点落子，黑方先行。
+        </p>
+      </section>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

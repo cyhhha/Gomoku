@@ -1,0 +1,46 @@
+[model]
+board_size = 15
+input_planes = 4
+channels = 64
+residual_blocks = 4
+value_hidden_size = 128
+
+[search]
+num_simulations = 320
+c_puct = 1.5
+uniform_prior_mix = 0.25
+force_immediate_tactics = true
+force_two_ply_tactics = true
+
+[selfplay]
+board_size = 15
+win_length = 5
+temperature_moves = 24
+temperature = 1.0
+add_root_noise = true
+
+[training]
+batch_size = 128
+learning_rate = 0.0003
+weight_decay = 0.0001
+gradient_clip_norm = 5.0
+
+[run]
+seed = 20260906
+generations = 1
+self_play_games = 40
+selfplay_opening_fraction = 0.5
+training_steps = 750
+evaluation_games = 12
+evaluation_opening_moves = 0
+evaluation_openings_path = "configs/gomocup_freestyle_15_openings.txt"
+replay_capacity = 50000
+promotion_score = 0.55
+promotion_color_score = 0.5
+baseline_score = 0.5
+baseline_color_score = 0.5
+max_iteration_minutes = 30.0
+training_device = "auto"
+inference_device = "cpu"
+run_directory = "runs/strength-v2"
+initial_checkpoint_path = "runs/strength/checkpoints/best.pt"

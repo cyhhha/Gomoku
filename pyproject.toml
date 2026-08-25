@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Gomoku"
+version = "0.1.0"
+description = "A self-play Gomoku AI learning project"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.116,<1",
+    "numpy>=2.2,<3",
+    "torch>=2.13,<2.14",
+    "uvicorn>=0.35,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9,<10",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,220 @@
+:root {
+  color-scheme: light;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #1d1d1b;
+  background: #f1eee7;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 16% 12%, rgb(255 255 255 / 72%), transparent 30%),
+    #f1eee7;
+}
+
+button,
+canvas {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.page-shell {
+  width: min(94vw, 760px);
+  margin: 0 auto;
+  padding: 36px 0 44px;
+}
+
+.topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: #8b5c29;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.22em;
+}
+
+h1 {
+  margin: 0;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mode-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #6d665c;
+  font-size: 0.82rem;
+}
+
+.mode-control select {
+  min-height: 42px;
+  padding: 0 30px 0 12px;
+  border: 1px solid #c9c2b6;
+  border-radius: 999px;
+  color: #36332e;
+  background: rgb(255 255 255 / 58%);
+  font: inherit;
+}
+
+.action-button {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid #c9c2b6;
+  border-radius: 999px;
+  color: #36332e;
+  background: rgb(255 255 255 / 58%);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.action-button:hover {
+  border-color: #8b5c29;
+  background: #fff;
+}
+
+.action-button:active {
+  transform: translateY(1px);
+}
+
+.action-button:focus-visible {
+  outline: 3px solid rgb(139 92 41 / 24%);
+  outline-offset: 3px;
+}
+
+.action-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.game-panel {
+  padding: clamp(16px, 3.6vw, 28px);
+  border: 1px solid rgb(83 72 55 / 14%);
+  border-radius: 24px;
+  background: rgb(255 255 255 / 63%);
+  box-shadow: 0 24px 70px rgb(67 55 39 / 11%);
+  backdrop-filter: blur(12px);
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0 2px 16px;
+}
+
+.turn-stone {
+  width: 17px;
+  height: 17px;
+  margin-right: 10px;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 22%);
+}
+
+.turn-stone.black {
+  background: #1c1c1b;
+}
+
+.turn-stone.white {
+  border: 1px solid #c8c4bd;
+  background: #faf9f5;
+}
+
+.turn-stone.finished {
+  background: #9c6b36;
+}
+
+.game-status {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.board-frame {
+  overflow: hidden;
+  border: 1px solid #a8773e;
+  border-radius: 12px;
+  background: #d7a65f;
+  box-shadow:
+    inset 0 0 24px rgb(99 55 15 / 14%),
+    0 12px 32px rgb(92 62 31 / 18%);
+}
+
+.board {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.board.busy,
+.board.finished {
+  cursor: default;
+}
+
+.message {
+  min-height: 1.4em;
+  margin: 16px 2px 0;
+  color: #6d665c;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.message.error {
+  color: #a1362f;
+}
+
+@media (max-width: 520px) {
+  .page-shell {
+    width: min(96vw, 760px);
+    padding-top: 22px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    padding: 0 8px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .mode-control > span {
+    display: none;
+  }
+
+  .game-panel {
+    border-radius: 18px;
+  }
+}
