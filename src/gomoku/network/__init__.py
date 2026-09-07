@@ -1,4 +1,4 @@
-"""Policy-value neural network and its search adapter."""
+"""策略价值神经网络及其搜索适配器。"""
 
 from gomoku.network.device import select_device
 from gomoku.network.evaluator import TorchEvaluator

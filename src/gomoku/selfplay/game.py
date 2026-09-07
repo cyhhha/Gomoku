@@ -1,4 +1,4 @@
-"""Single-process AlphaZero self-play game generation."""
+"""在单进程中生成 AlphaZero 自我对弈棋局。"""
 
 from dataclasses import dataclass
 from time import monotonic
@@ -36,7 +36,7 @@ class SelfPlayGame:
 
 
 class SelfPlayDeadlineExceeded(RuntimeError):
-    """Raised between moves so an unfinished game can be safely discarded."""
+    """在两步之间抛出，使未完成的棋局可以安全丢弃。"""
 
 
 def generate_self_play_game(
@@ -47,7 +47,7 @@ def generate_self_play_game(
     initial_state: GameState | None = None,
     deadline: float | None = None,
 ) -> SelfPlayGame:
-    """Play one complete game and label every position with its final result."""
+    """完成一整局对弈，并用最终结果标注每个局面。"""
 
     started_at = monotonic()
     state = initial_state or new_game(config.board_size, config.win_length)

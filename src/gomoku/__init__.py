@@ -1,2 +1,1 @@
-"""Self-play board-game AI learning project."""
-
+"""通过自我对弈训练棋类游戏 AI 的项目。"""

@@ -1,4 +1,4 @@
-"""In-memory replay sampling and compact self-play shards."""
+"""内存中的回放采样与紧凑的自我对弈分片。"""
 
 from collections import deque
 from pathlib import Path

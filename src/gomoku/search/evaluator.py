@@ -1,4 +1,4 @@
-"""The policy-value boundary used by tree search."""
+"""树搜索所使用的策略价值接口边界。"""
 
 from dataclasses import dataclass
 from typing import Protocol
@@ -13,21 +13,21 @@ PolicyLogits = NDArray[np.float32]
 
 @dataclass(frozen=True, slots=True)
 class Evaluation:
-    """Policy logits and value from the player-to-move's perspective."""
+    """从当前行棋方视角给出的策略逻辑值与局面价值。"""
 
     policy_logits: PolicyLogits
     value: float
 
 
 class Evaluator(Protocol):
-    """Anything capable of evaluating a non-terminal game state."""
+    """能够评估非终局游戏状态的对象。"""
 
     def evaluate(self, state: GameState) -> Evaluation:
-        """Estimate action preferences and the current player's value."""
+        """估算动作偏好以及当前行棋方的局面价值。"""
 
 
 class UniformEvaluator:
-    """A neutral baseline that has no knowledge of good or bad moves."""
+    """不具备落子优劣知识的中性基线评估器。"""
 
     def evaluate(self, state: GameState) -> Evaluation:
         return Evaluation(

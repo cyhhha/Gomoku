@@ -1,4 +1,4 @@
-"""FastAPI adapter between the browser and the game rules."""
+"""连接浏览器与游戏规则的 FastAPI 适配器。"""
 
 from pathlib import Path
 from typing import Any

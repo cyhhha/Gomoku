@@ -1,50 +1,48 @@
-"""Small, exact tactical constraints for search expansion."""
+"""用于约束搜索扩展的小型精确战术规则。"""
 
-from dataclasses import replace
+from functools import lru_cache
 
 import numpy as np
 
-from gomoku.encoding import move_to_action
-from gomoku.game import GameState, Player, legal_moves, play
-
-_LINE_DIRECTIONS = (
-    (0, 1),
-    (1, 0),
-    (1, 1),
-    (1, -1),
-)
+from gomoku.game import GameState, Player
 
 
 def immediate_winning_action_mask(
     state: GameState,
     player: Player,
 ) -> np.ndarray:
-    """Return empty points where ``player`` would win in one move."""
+    """返回 ``player`` 一步即可获胜的空位。"""
 
-    winning = np.zeros(state.board.size, dtype=np.bool_)
     if state.is_terminal:
-        return winning
+        return np.zeros(state.board.size, dtype=np.bool_)
 
-    for row, column in np.argwhere(state.board == 0):
-        if _would_complete_line(
-            state,
-            int(row),
-            int(column),
-            player,
-        ):
-            winning[int(row) * state.board_size + int(column)] = True
+    windows = _line_windows(state.board_size, state.win_length)
+    values = state.board.reshape(-1)[windows]
+    winning, _ = _player_patterns(values, windows, state.board.size, player)
     return winning
 
 
 def tactical_action_mask(state: GameState) -> np.ndarray:
-    """Prefer an immediate win, otherwise require blocking an immediate loss."""
+    """优先立即取胜，否则必须阻挡对手立即获胜。"""
 
-    winning = immediate_winning_action_mask(state, state.current_player)
+    if state.is_terminal:
+        return np.zeros(state.board.size, dtype=np.bool_)
+
+    windows = _line_windows(state.board_size, state.win_length)
+    values = state.board.reshape(-1)[windows]
+    winning, _ = _player_patterns(
+        values,
+        windows,
+        state.board.size,
+        state.current_player,
+    )
     if winning.any():
         return winning
 
-    blocking = immediate_winning_action_mask(
-        state,
+    blocking, _ = _player_patterns(
+        values,
+        windows,
+        state.board.size,
         state.current_player.opponent,
     )
     if blocking.any():
@@ -54,27 +52,36 @@ def tactical_action_mask(state: GameState) -> np.ndarray:
 
 
 def two_ply_tactical_action_mask(state: GameState) -> np.ndarray:
-    """Add exact one-move forks to immediate win and defense constraints."""
+    """在立即取胜与防守约束之外，加入精确的一步双杀判断。"""
 
-    winning = immediate_winning_action_mask(state, state.current_player)
+    if state.is_terminal:
+        return np.zeros(state.board.size, dtype=np.bool_)
+
+    windows = _line_windows(state.board_size, state.win_length)
+    values = state.board.reshape(-1)[windows]
+    winning, own_partners = _player_patterns(
+        values,
+        windows,
+        state.board.size,
+        state.current_player,
+    )
     if winning.any():
         return winning
 
-    blocking = immediate_winning_action_mask(
-        state,
+    blocking, opponent_partners = _player_patterns(
+        values,
+        windows,
+        state.board.size,
         state.current_player.opponent,
     )
     if blocking.any():
         return blocking
 
-    forcing = fork_creating_action_mask(state, state.current_player)
+    forcing = _fork_mask(state, winning, own_partners, blocking)
     if forcing.any():
         return forcing
 
-    fork_blocks = fork_creating_action_mask(
-        state,
-        state.current_player.opponent,
-    )
+    fork_blocks = _fork_mask(state, blocking, opponent_partners, winning)
     if fork_blocks.any():
         return fork_blocks
 
@@ -85,69 +92,129 @@ def fork_creating_action_mask(
     state: GameState,
     player: Player,
 ) -> np.ndarray:
-    """Return moves that safely create at least two immediate winning points."""
+    """返回能够安全制造至少两个立即获胜点的落子。"""
+
+    if state.is_terminal:
+        return np.zeros(state.board.size, dtype=np.bool_)
+
+    windows = _line_windows(state.board_size, state.win_length)
+    values = state.board.reshape(-1)[windows]
+    winning, partners = _player_patterns(
+        values,
+        windows,
+        state.board.size,
+        player,
+    )
+    opponent_winning, _ = _player_patterns(
+        values,
+        windows,
+        state.board.size,
+        player.opponent,
+    )
+    return _fork_mask(state, winning, partners, opponent_winning)
+
+
+def _fork_mask(
+    state: GameState,
+    existing_wins: np.ndarray,
+    partners: list[set[int]],
+    opponent_wins: np.ndarray,
+) -> np.ndarray:
+    """由一次线段扫描的结果合成安全双杀落子。"""
 
     forcing = np.zeros(state.board.size, dtype=np.bool_)
-    if state.is_terminal:
-        return forcing
+    opponent_win_count = int(opponent_wins.sum())
+    existing_win_actions = set(map(int, np.flatnonzero(existing_wins)))
 
-    probe = replace(state, current_player=player)
-    for move in legal_moves(probe):
-        next_state = play(probe, move)
-        if next_state.is_terminal:
+    for action in np.flatnonzero(state.board.reshape(-1) == 0):
+        action_index = int(action)
+
+        # 直接获胜后已经终局，不属于“制造下一回合双杀”。
+        if existing_wins[action_index]:
             continue
-        if immediate_winning_action_mask(next_state, player.opponent).any():
+
+        # 落子只能消除该位置上的一个对手一步胜点；若仍有胜点则不安全。
+        remaining_opponent_wins = (
+            opponent_win_count - int(opponent_wins[action_index])
+        )
+        if remaining_opponent_wins:
             continue
-        future_wins = immediate_winning_action_mask(next_state, player)
-        if int(future_wins.sum()) >= 2:
-            forcing[move_to_action(move, state.board_size)] = True
+
+        future_wins = existing_win_actions | partners[action_index]
+        if len(future_wins) >= 2:
+            forcing[action_index] = True
+
     return forcing
 
 
-def _would_complete_line(
-    state: GameState,
-    row: int,
-    column: int,
+def _player_patterns(
+    values: np.ndarray,
+    windows: np.ndarray,
+    board_area: int,
     player: Player,
-) -> bool:
-    for row_step, column_step in _LINE_DIRECTIONS:
-        length = 1
-        length += _count_stones(
-            state,
-            row + row_step,
-            column + column_step,
-            row_step,
-            column_step,
-            player,
-        )
-        length += _count_stones(
-            state,
-            row - row_step,
-            column - column_step,
-            -row_step,
-            -column_step,
-            player,
-        )
-        if length >= state.win_length:
-            return True
-    return False
+) -> tuple[np.ndarray, list[set[int]]]:
+    """找出一步胜点，以及落一子后会形成的一步胜点关系。"""
+
+    winning = np.zeros(board_area, dtype=np.bool_)
+    partners = [set() for _ in range(board_area)]
+    if not len(windows):
+        return winning, partners
+
+    open_windows = np.all(values != player.opponent.value, axis=1)
+    empty_counts = np.count_nonzero(values == 0, axis=1)
+
+    for window_index in np.flatnonzero(open_windows & (empty_counts == 1)):
+        window = windows[int(window_index)]
+        window_values = values[int(window_index)]
+        winning[int(window[window_values == 0][0])] = True
+
+    for window_index in np.flatnonzero(open_windows & (empty_counts == 2)):
+        window = windows[int(window_index)]
+        window_values = values[int(window_index)]
+        first, second = map(int, window[window_values == 0])
+        partners[first].add(second)
+        partners[second].add(first)
+
+    return winning, partners
 
 
-def _count_stones(
-    state: GameState,
-    row: int,
-    column: int,
-    row_step: int,
-    column_step: int,
-    player: Player,
-) -> int:
-    count = 0
-    while (
-        0 <= row < state.board_size
-        and 0 <= column < state.board_size
-        and state.board[row, column] == player.value
-    ):
-        count += 1
-        row += row_step
-        column += column_step
-    return count
+@lru_cache(maxsize=None)
+def _line_windows(board_size: int, win_length: int) -> np.ndarray:
+    """缓存棋盘上全部连续获胜线段；固定连子数时数量为 O(棋盘面积)。"""
+
+    if win_length <= 0:
+        raise ValueError("win_length must be positive")
+    if win_length > board_size:
+        return np.empty((0, win_length), dtype=np.int32)
+
+    windows: list[tuple[int, ...]] = []
+    last_start = board_size - win_length + 1
+
+    for row in range(board_size):
+        for column in range(last_start):
+            windows.append(
+                tuple(row * board_size + column + offset for offset in range(win_length))
+            )
+    for column in range(board_size):
+        for row in range(last_start):
+            windows.append(
+                tuple((row + offset) * board_size + column for offset in range(win_length))
+            )
+    for row in range(last_start):
+        for column in range(last_start):
+            windows.append(
+                tuple(
+                    (row + offset) * board_size + column + offset
+                    for offset in range(win_length)
+                )
+            )
+            windows.append(
+                tuple(
+                    (row + offset) * board_size + column + win_length - 1 - offset
+                    for offset in range(win_length)
+                )
+            )
+
+    result = np.asarray(windows, dtype=np.int32)
+    result.setflags(write=False)
+    return result

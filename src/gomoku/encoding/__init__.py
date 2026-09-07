@@ -1,4 +1,4 @@
-"""Conversions between game states and model/search representations."""
+"""在游戏状态与模型、搜索所用的表示形式之间进行转换。"""
 
 from gomoku.encoding.actions import (
     action_to_move,

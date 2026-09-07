@@ -1,4 +1,4 @@
-"""Lazy local model loading for browser-driven AI moves."""
+"""为浏览器发起的 AI 落子按需加载本地模型。"""
 
 import os
 from pathlib import Path

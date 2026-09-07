@@ -1,2 +1,1 @@
-"""Local web interface for playing Gomoku."""
-
+"""用于进行五子棋对局的本地网页界面。"""

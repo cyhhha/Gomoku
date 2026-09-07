@@ -1,4 +1,4 @@
-"""Board state and game rules."""
+"""棋盘状态与游戏规则。"""
 
 from gomoku.game.rules import is_legal, legal_moves, new_game, play
 from gomoku.game.state import GameState

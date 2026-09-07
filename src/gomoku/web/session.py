@@ -1,10 +1,10 @@
-"""In-memory state for one local game."""
+"""单局本地游戏的内存状态。"""
 
 from gomoku.game import GameState, Move, new_game, play
 
 
 class GameSession:
-    """Keep track of the game currently shown in the browser."""
+    """跟踪浏览器中当前显示的棋局。"""
 
     def __init__(self) -> None:
         self.state = new_game()
@@ -16,4 +16,3 @@ class GameSession:
     def reset(self) -> GameState:
         self.state = new_game()
         return self.state
-

@@ -1,4 +1,4 @@
-"""Small domain types shared by the rule engine."""
+"""规则引擎共用的小型领域类型。"""
 
 from dataclasses import dataclass
 from enum import Enum, IntEnum
@@ -6,7 +6,7 @@ from typing import Self
 
 
 class Player(IntEnum):
-    """The two players and their values on the board."""
+    """两名棋手及其在棋盘上的取值。"""
 
     BLACK = 1
     WHITE = -1
@@ -18,14 +18,14 @@ class Player(IntEnum):
 
 @dataclass(frozen=True, slots=True)
 class Move:
-    """A zero-based board coordinate."""
+    """从零开始计数的棋盘坐标。"""
 
     row: int
     column: int
 
 
 class GameOutcome(Enum):
-    """The result recorded on a game state."""
+    """游戏状态中记录的对局结果。"""
 
     ONGOING = "ongoing"
     BLACK_WIN = "black_win"
@@ -41,7 +41,7 @@ class GameOutcome(Enum):
         return None
 
     def value_for(self, player: Player) -> float:
-        """Return the terminal result from one player's perspective."""
+        """返回从指定棋手视角观察的终局结果。"""
 
         if self is GameOutcome.ONGOING:
             raise ValueError("an ongoing game has no terminal value")
@@ -51,5 +51,4 @@ class GameOutcome(Enum):
 
 
 class IllegalMoveError(ValueError):
-    """Raised when a move cannot be played on the given state."""
-
+    """当某一步无法在给定状态中落下时抛出。"""

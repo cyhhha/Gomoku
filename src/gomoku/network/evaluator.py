@@ -1,4 +1,4 @@
-"""Use a PyTorch policy-value network behind the MCTS evaluator interface."""
+"""在 MCTS 评估器接口后端使用 PyTorch 策略价值网络。"""
 
 import numpy as np
 import torch

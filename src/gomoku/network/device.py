@@ -1,4 +1,4 @@
-"""Select an available PyTorch execution device."""
+"""选择可用的 PyTorch 运行设备。"""
 
 import torch
 

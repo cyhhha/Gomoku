@@ -1,4 +1,4 @@
-"""Immutable snapshots of a game position."""
+"""游戏局面的不可变快照。"""
 
 from dataclasses import dataclass
 
@@ -12,7 +12,7 @@ Board = NDArray[np.int8]
 
 @dataclass(frozen=True, slots=True, eq=False)
 class GameState:
-    """Everything needed to continue a game from one position."""
+    """从当前局面继续游戏所需的全部信息。"""
 
     board: Board
     current_player: Player

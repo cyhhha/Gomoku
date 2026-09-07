@@ -1,4 +1,4 @@
-"""Generate training examples by letting MCTS play both sides."""
+"""让 MCTS 执双方进行对弈，以生成训练样本。"""
 
 from gomoku.selfplay.game import (
     SelfPlayConfig,

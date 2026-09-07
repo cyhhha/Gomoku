@@ -1,4 +1,4 @@
-"""Optimize a policy-value network from replay samples."""
+"""使用回放样本优化策略价值网络。"""
 
 from dataclasses import dataclass
 from time import monotonic

@@ -1,4 +1,4 @@
-"""PUCT Monte Carlo tree search with observable root statistics."""
+"""提供可观测根节点统计数据的 PUCT 蒙特卡洛树搜索。"""
 
 from dataclasses import dataclass, field
 from math import sqrt
@@ -13,7 +13,7 @@ from gomoku.search.tactics import tactical_action_mask, two_ply_tactical_action_
 
 @dataclass(frozen=True, slots=True)
 class MCTSConfig:
-    """The two essential controls for a basic PUCT search."""
+    """基础 PUCT 搜索的两个核心控制参数。"""
 
     num_simulations: int = 100
     c_puct: float = 1.5
@@ -32,7 +32,7 @@ class MCTSConfig:
 
 @dataclass(frozen=True, slots=True)
 class ActionStats:
-    """Search evidence for one legal action at the root."""
+    """根节点上某个合法动作的搜索依据。"""
 
     action: int
     move: Move
@@ -43,7 +43,7 @@ class ActionStats:
 
 @dataclass(frozen=True, slots=True)
 class SearchResult:
-    """A search decision plus the evidence used to make it."""
+    """搜索决策及作出该决策时采用的依据。"""
 
     board_size: int
     root_value: float
@@ -62,7 +62,7 @@ class SearchResult:
         return action_to_move(self.best_action, self.board_size)
 
     def visit_distribution(self, temperature: float = 1.0) -> np.ndarray:
-        """Convert visit counts into the policy target used by self-play."""
+        """将访问次数转换为自我对弈所用的策略目标。"""
 
         if temperature < 0:
             raise ValueError("temperature cannot be negative")
@@ -98,7 +98,7 @@ class SearchResult:
 
 @dataclass(slots=True)
 class _Node:
-    """Search statistics stored from this state's player perspective."""
+    """从当前状态行棋方的视角保存搜索统计数据。"""
 
     prior: float
     visit_count: int = 0
@@ -114,7 +114,7 @@ class _Node:
 
 
 class MCTS:
-    """Run PUCT search without depending on a particular neural network."""
+    """运行不依赖特定神经网络的 PUCT 搜索。"""
 
     def __init__(self, evaluator: Evaluator, config: MCTSConfig | None = None) -> None:
         self.evaluator = evaluator
@@ -134,19 +134,8 @@ class MCTS:
                 action_stats=(),
             )
 
-        root_tactical_mask = (
-            two_ply_tactical_action_mask(root_state)
-            if self.config.force_two_ply_tactics
-            else None
-        )
         root = _Node(prior=1.0)
         self._evaluate_and_expand(root, root_state)
-        if root_tactical_mask is not None:
-            root.children = {
-                action: child
-                for action, child in root.children.items()
-                if root_tactical_mask[action]
-            }
         if add_root_noise:
             self._add_root_noise(root, rng or np.random.default_rng())
 
@@ -190,7 +179,9 @@ class MCTS:
     def _evaluate_and_expand(self, node: _Node, state: GameState) -> float:
         evaluation = self.evaluator.evaluate(state)
         legal_mask = legal_action_mask(state)
-        if self.config.force_immediate_tactics:
+        if self.config.force_two_ply_tactics:
+            legal_mask &= two_ply_tactical_action_mask(state)
+        elif self.config.force_immediate_tactics:
             legal_mask &= tactical_action_mask(state)
         priors = _masked_policy(
             evaluation.policy_logits,
@@ -219,8 +210,8 @@ class MCTS:
         parent_scale = sqrt(node.visit_count + 1)
 
         for action, child in node.children.items():
-            # child.mean_value is from the next player's perspective, so its
-            # sign is reversed when the current player compares actions.
+            # child.mean_value 采用下一位行棋方的视角，因此当前行棋方
+            # 比较动作时需要将其符号取反。
             q_value = -child.mean_value
             exploration = (
                 self.config.c_puct

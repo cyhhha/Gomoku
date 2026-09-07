@@ -1,4 +1,4 @@
-"""Monte Carlo tree search driven by policy and value evaluations."""
+"""由策略评估和价值评估驱动的蒙特卡洛树搜索。"""
 
 from gomoku.search.evaluator import Evaluation, Evaluator, UniformEvaluator
 from gomoku.search.mcts import ActionStats, MCTS, MCTSConfig, SearchResult

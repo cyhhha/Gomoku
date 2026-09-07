@@ -1,4 +1,4 @@
-"""Encode a game state as spatial input planes for a neural network."""
+"""将游戏状态编码为神经网络使用的空间输入平面。"""
 
 import numpy as np
 from numpy.typing import NDArray
@@ -11,10 +11,10 @@ Features = NDArray[np.float32]
 
 
 def encode_state(state: GameState) -> Features:
-    """Encode one position from the player-to-move's perspective.
+    """从当前行棋方的视角编码一个局面。
 
-    The four planes contain the current player's stones, the opponent's
-    stones, the last move, and whether the current player is Black.
+    四个平面依次表示当前行棋方的棋子、对手的棋子、最后一步落子，
+    以及当前行棋方是否为黑方。
     """
 
     board_size = state.board_size

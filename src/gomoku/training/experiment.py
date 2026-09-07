@@ -1,4 +1,4 @@
-"""Time-bounded self-play, optimization, checkpoint, and evaluation loop."""
+"""有时限的自我对弈、优化、检查点保存及评估循环。"""
 
 import argparse
 import json
@@ -41,9 +41,9 @@ class RunConfig:
     evaluation_openings_path: str | None = None
     replay_capacity: int = 50_000
     promotion_score: float = 0.5
-    promotion_color_score: float = 0.5
+    promotion_min_color_wins: int = 1
     baseline_score: float = 0.5
-    baseline_color_score: float = 0.5
+    baseline_min_color_wins: int = 1
     max_iteration_minutes: float = 25.0
     training_device: str = "auto"
     inference_device: str = "cpu"
@@ -157,8 +157,8 @@ def run_experiment(config: ExperimentConfig) -> Path:
         start_generation,
         start_generation + config.run.generations,
     ):
-        # Derive a reproducible, distinct random stream for every generation.
-        # This prevents resumed runs from replaying the first generation's games.
+        # 为每一代派生出可复现且各不相同的随机流，避免恢复运行后
+        # 重复生成第一代的对局。
         rng = np.random.default_rng(config.run.seed + generation)
         iteration_started = monotonic()
         iteration_deadline = (
@@ -287,8 +287,8 @@ def run_experiment(config: ExperimentConfig) -> Path:
         arena_passed = (
             arena.games == config.run.evaluation_games
             and arena.score_rate >= config.run.promotion_score
-            and arena.black_score_rate >= config.run.promotion_color_score
-            and arena.white_score_rate >= config.run.promotion_color_score
+            and arena.black_wins >= config.run.promotion_min_color_wins
+            and arena.white_wins >= config.run.promotion_min_color_wins
         )
         if arena_passed:
             baseline_player = MCTSPlayer(
@@ -311,10 +311,16 @@ def run_experiment(config: ExperimentConfig) -> Path:
             arena_passed
             and baseline_arena.games == config.run.evaluation_games
             and baseline_arena.score_rate >= config.run.baseline_score
-            and baseline_arena.black_score_rate >= config.run.baseline_color_score
-            and baseline_arena.white_score_rate >= config.run.baseline_color_score
+            and baseline_arena.black_wins >= config.run.baseline_min_color_wins
+            and baseline_arena.white_wins >= config.run.baseline_min_color_wins
         )
         if promoted:
+            save_checkpoint(
+                checkpoint_dir / f"best-generation-{generation:04d}.pt",
+                trainer,
+                generation=generation,
+                experiment_config=config.as_dict(),
+            )
             save_checkpoint(
                 best_path,
                 trainer,

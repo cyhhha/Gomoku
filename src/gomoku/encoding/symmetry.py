@@ -1,4 +1,4 @@
-"""The eight square-board symmetries used for data augmentation."""
+"""用于数据增强的八种方形棋盘对称变换。"""
 
 from enum import IntEnum
 
@@ -11,7 +11,7 @@ Policy = NDArray[np.float32]
 
 
 class Symmetry(IntEnum):
-    """Four rotations, with and without a left-right mirror first."""
+    """四种旋转方式，分别在预先进行和不进行左右镜像时应用。"""
 
     IDENTITY = 0
     ROTATE_90 = 1
@@ -24,7 +24,7 @@ class Symmetry(IntEnum):
 
 
 def transform_features(features: Features, symmetry: Symmetry) -> Features:
-    """Apply one symmetry to every spatial feature plane."""
+    """对所有空间特征平面应用一种对称变换。"""
 
     return _transform_spatial(features, symmetry)
 
@@ -34,7 +34,7 @@ def transform_policy(
     board_size: int,
     symmetry: Symmetry,
 ) -> Policy:
-    """Move policy probabilities together with their board positions."""
+    """使策略概率随对应的棋盘位置一起变换。"""
 
     policy_board = policy.reshape(board_size, board_size)
     transformed = _transform_spatial(policy_board, symmetry)
@@ -45,7 +45,7 @@ def augment_sample(
     features: Features,
     policy: Policy,
 ) -> list[tuple[Features, Policy]]:
-    """Create all eight equivalent orientations of one training sample."""
+    """为一个训练样本生成八种等价朝向。"""
 
     board_size = int(features.shape[-1])
     return [
@@ -73,6 +73,6 @@ def _transform_spatial(
         axes=(-2, -1),
     )
 
-    # NumPy rotations and flips may produce negative strides, which PyTorch
-    # cannot consume directly with torch.from_numpy.
+    # NumPy 的旋转和翻转可能产生负步长，而 PyTorch 无法通过
+    # torch.from_numpy 直接处理这种数组。
     return np.ascontiguousarray(transformed)

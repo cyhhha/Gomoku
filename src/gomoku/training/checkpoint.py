@@ -1,4 +1,4 @@
-"""Save and restore complete local training state."""
+"""保存和恢复完整的本地训练状态。"""
 
 from pathlib import Path
 from typing import Any

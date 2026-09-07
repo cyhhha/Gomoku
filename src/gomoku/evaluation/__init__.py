@@ -1,4 +1,4 @@
-"""Head-to-head evaluation for search players."""
+"""对搜索棋手进行一对一评估。"""
 
 from gomoku.evaluation.arena import (
     ArenaResult,

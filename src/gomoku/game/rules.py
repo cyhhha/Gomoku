@@ -1,4 +1,4 @@
-"""Rules for creating positions, validating moves, and detecting game results."""
+"""用于创建局面、校验落子及判定游戏结果的规则。"""
 
 import numpy as np
 
@@ -20,7 +20,7 @@ def new_game(
     board_size: int = DEFAULT_BOARD_SIZE,
     win_length: int = DEFAULT_WIN_LENGTH,
 ) -> GameState:
-    """Create an empty position with Black to play."""
+    """创建一个由黑方先行的空局面。"""
 
     return GameState(
         board=np.zeros((board_size, board_size), dtype=np.int8),
@@ -33,7 +33,7 @@ def new_game(
 
 
 def is_legal(state: GameState, move: Move) -> bool:
-    """Return whether a move may be played on a position."""
+    """返回某一步能否在给定局面中落下。"""
 
     return (
         not state.is_terminal
@@ -43,7 +43,7 @@ def is_legal(state: GameState, move: Move) -> bool:
 
 
 def legal_moves(state: GameState) -> list[Move]:
-    """List all legal moves in row-major order."""
+    """按行优先顺序列出所有合法落子。"""
 
     if state.is_terminal:
         return []
@@ -55,7 +55,7 @@ def legal_moves(state: GameState) -> list[Move]:
 
 
 def play(state: GameState, move: Move) -> GameState:
-    """Play one move and return a new state without changing the old state."""
+    """落下一步并返回新状态，同时保持旧状态不变。"""
 
     _raise_if_illegal(state, move)
 

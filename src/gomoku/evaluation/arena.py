@@ -1,4 +1,4 @@
-"""Alternate colors and measure one player's score against another."""
+"""轮换执子颜色，衡量一名棋手对阵另一名棋手时的得分。"""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -14,7 +14,7 @@ from gomoku.search import MCTS
 
 class MoveSelector(Protocol):
     def select_move(self, state: GameState, rng: np.random.Generator) -> Move:
-        """Choose one legal move for the state's current player."""
+        """为当前状态的行棋方选择一个合法动作。"""
 
 
 class MCTSPlayer:
@@ -105,7 +105,7 @@ def evaluate_players_paired(
     rng: np.random.Generator,
     deadline: float | None = None,
 ) -> ArenaResult:
-    """Evaluate both players from identical random openings with colors swapped."""
+    """让双方交换执子颜色，从相同的随机开局出发进行评估。"""
 
     if games <= 0 or games % 2 != 0:
         raise ValueError("paired evaluation requires a positive even game count")
@@ -151,7 +151,7 @@ def load_openings(
     board_size: int,
     win_length: int,
 ) -> tuple[GameState, ...]:
-    """Load Gomocup-style center-offset opening move sequences."""
+    """加载 Gomocup 格式、以棋盘中心为偏移基准的开局落子序列。"""
 
     openings = []
     center = board_size // 2

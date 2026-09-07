@@ -1,4 +1,4 @@
-"""A compact AlphaZero-style residual policy-value network."""
+"""紧凑的 AlphaZero 风格残差策略价值网络。"""
 
 from dataclasses import asdict, dataclass
 
